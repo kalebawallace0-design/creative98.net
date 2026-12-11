@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>creative98</title>
+<style>
+  :root { --desktop:#008080; --face:#c0c0c0; --navy:#000080; --ink:#111; }
+  * { box-sizing:border-box; }
+  html,body { min-height:100%; }
+  body {
+    margin:0; padding:28px 16px; display:grid; place-items:center;
+    background-color:var(--desktop);
+    background-image:radial-gradient(rgba(255,255,255,.055) 1px, transparent 1px);
+    background-size:4px 4px;
+    color:#111; font-family:Tahoma, Geneva, sans-serif; font-size:13px;
+  }
+  /* Classic Windows 98 pixel cursor: white arrow with a black outline. */
+  :root {
+    --cursor-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M2 1v18l5-5 4 8 3-2-4-7h7z' fill='%23fff' stroke='%23000' stroke-width='1.5' stroke-linejoin='miter'/%3E%3Cpath d='M3.5 4.5v11l3.5-3.5' fill='none' stroke='%23000' stroke-width='.8'/%3E%3C/svg%3E") 2 1, auto;
+    --cursor-hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M8 11V4a2 2 0 0 1 4 0v6-2a2 2 0 0 1 4 0v3-1a2 2 0 0 1 4 0v6c0 5-3 7-7 7h-1c-2 0-3-1-4-3l-4-5a2 2 0 0 1 3-3z' fill='%23fff' stroke='%23000' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 8 2, pointer;
+  }
+  html, body, * { cursor:var(--cursor-arrow); }
+  input, textarea { cursor:text; }
+  button, a, [role=button] { cursor:var(--cursor-hand); }
+  button { font:inherit; color:inherit; }
+  .window {
+    width:min(100%, 690px); background:var(--face); padding:5px;
+    border-top:2px solid #fff; border-left:2px solid #fff;
+    border-right:2px solid #404040; border-bottom:2px solid #404040;
+    box-shadow:2px 2px 0 #000, 10px 12px 0 rgba(0,0,0,.18);
+  }
+  .titlebar {
+    height:29px; padding:3px 5px 3px 8px; display:flex; align-items:center; justify-content:space-between;
+    color:#fff; background:linear-gradient(90deg,#000080,#1084d0); font-weight:bold; letter-spacing:.2px;
+  }
+  .titlebar small { font-weight:normal; opacity:.85; margin-left:8px; }
+  .window-controls { display:flex; gap:3px; }
+  .win-control { width:22px; height:21px; padding:0; line-height:17px; font-weight:bold; background:var(--face); border-top:2px solid #fff; border-left:2px solid #fff; border-right:2px solid #404040; border-bottom:2px solid #404040; }
+  .content { padding:17px 16px 13px; }
+  .intro { margin:0 0 14px; color:#333; line-height:1.5; }
+  .prompt { display:flex; gap:8px; align-items:center; margin-bottom:14px; }
+  .prompt label { white-space:nowrap; }
+  .sunken { background:#fff; border-top:2px solid #404040; border-left:2px solid #404040; border-right:2px solid #fff; border-bottom:2px solid #fff; }
+  .prompt input { flex:1; min-width:0; height:29px; padding:4px 7px; font:13px Tahoma,sans-serif; outline:none; }
+  .prompt input::placeholder { color:#888; }
+  .results { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  fieldset { min-width:0; margin:0; padding:10px 10px 11px; border:2px groove #eee; }
+  legend { padding:0 4px; color:#333; }
+  .result-card { min-height:190px; display:flex; flex-direction:column; gap:8px; }
+  .result-label { color:#555; font-size:11px; text-transform:uppercase; letter-spacing:.8px; }
+  .result-value { font-weight:bold; font-size:16px; line-height:1.2; overflow-wrap:anywhere; }
+  .palette { display:grid; grid-template-columns:repeat(5,1fr); gap:3px; height:57px; padding:3px; background:#eee; border:1px solid #888; }
+  .swatch { min-width:0; border:1px solid rgba(0,0,0,.18); }
+  .palette-name { font-size:12px; color:#444; }
+  .image-frame { height:112px; width:100%; background:#ddd; border:2px inset #fff; overflow:hidden; display:grid; place-items:center; }
+  .image-frame img { width:100%; height:100%; object-fit:cover; display:block; }
+  .image-frame img[hidden] { display:none !important; }
+  .image-placeholder[hidden] { display:none !important; }
+  .image-placeholder { color:#777; font-size:11px; padding:8px; text-align:center; }
+  .image-credit { color:#666; font-size:10px; line-height:1.35; }
+  .image-credit a { color:#000080; }
+  .word { flex:1; display:grid; place-items:center; min-height:112px; padding:8px; background:#fff; border:2px inset #fff; text-align:center; font-family:Georgia,serif; font-size:25px; }
+  .rolling .result-card { animation:slot .16s steps(2,end) infinite; }
+  .rolling .image-frame img { filter:blur(1.5px) saturate(.7); }
+  .rolling .word { color:#777; }
+  @keyframes slot { 0%{transform:translateY(-2px)} 100%{transform:translateY(2px)} }
+  .status-row { display:flex; justify-content:space-between; align-items:center; margin:14px 0 5px; color:#333; }
+  .progress-track { height:20px; padding:2px; background:#fff; border:2px inset #eee; }
+  .progress-fill { width:0%; height:100%; background:repeating-linear-gradient(90deg,#000080 0 12px,#000080 12px 13px,#fff 13px 15px); transition:width .08s linear; }
+  .status-text { min-height:17px; margin:6px 0 12px; color:#555; font-size:11px; }
+  .actions { display:flex; gap:10px; }
+  .win-button { min-height:34px; padding:5px 18px; flex:1; background:var(--face); border-top:2px solid #fff; border-left:2px solid #fff; border-right:2px solid #404040; border-bottom:2px solid #404040; box-shadow:1px 1px 0 #000; }
+  .win-button:active:not(:disabled) { border-top:2px solid #404040; border-left:2px solid #404040; border-right:2px solid #fff; border-bottom:2px solid #fff; box-shadow:none; padding:6px 17px 4px 19px; }
+  .win-button:disabled { color:#777; cursor:default; text-shadow:1px 1px #fff; }
+  .roll-button { font-weight:bold; }
+  .footer { margin-top:13px; padding-top:9px; border-top:1px solid #888; color:#555; display:flex; justify-content:space-between; font-size:11px; }
+  .footer a { color:#000080; }
+  @media(max-width:560px) { body{padding:16px 10px}.content{padding:14px 9px 10px}.results{grid-template-columns:1fr}.result-card{min-height:0}.palette{height:44px}.image-frame{height:150px}.word{min-height:100px}.prompt{align-items:stretch;flex-direction:column;gap:5px}.actions{flex-direction:column}.window{box-shadow:3px 4px 0 #000,6px 7px 0 rgba(0,0,0,.16)} }
+  @media(prefers-reduced-motion:reduce) { *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important} }
+</style>
+</head>
+<body>
+<main class="window" id="appWindow">
+  <header class="titlebar">
+    <div>creative98 <small>— idea generator</small></div>
+    <div class="window-controls"><button class="win-control" aria-label="Help" title="About creative98">?</button><button class="win-control" aria-label="Close" title="Close (not available)">×</button></div>
+  </header>
+  <section class="content">
+    <p class="intro">A little spark for your next project. Roll the dice and see what turns up.</p>
+    <div class="prompt"><label for="project">Project name</label><input id="project" class="sunken" type="text" placeholder="Enter a project name..." maxlength="50" /></div>
+    <div class="results" id="results">
+      <fieldset><legend>Color palette</legend><div class="result-card"><div class="result-label">Your colors</div><div class="palette" id="palette"><span class="swatch" style="background:#d8d0c1"></span><span class="swatch" style="background:#6b7a8f"></span><span class="swatch" style="background:#b56576"></span><span class="swatch" style="background:#355c7d"></span><span class="swatch" style="background:#f6bd60"></span></div><div class="palette-name" id="paletteName">Soft vintage</div></div></fieldset>
+      <fieldset><legend>Image inspiration</legend><div class="result-card"><div class="result-label">Visual reference</div><div class="image-frame"><span class="image-placeholder" id="imagePlaceholder">Your image appears here</span><img id="inspirationImage" alt="Random visual inspiration" hidden /></div><div class="palette-name" id="imageName">Waiting for a roll...</div><div class="image-credit" id="imageCredit">Curated, family-friendly photo references · Images hosted by <a href="https://unsplash.com" target="_blank" rel="noopener noreferrer">Unsplash</a>.</div></div></fieldset>
+      <fieldset><legend>Random word</legend><div class="result-card"><div class="result-label">Word of the day</div><div class="word" id="word">?</div><div class="palette-name">Make something with it.</div></div></fieldset>
+    </div>
+    <div class="status-row"><label for="progress">Roll progress</label><span id="progressNumber">0%</span></div>
+    <div class="progress-track" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="status-text" id="status" aria-live="polite">Ready when you are.</div>
+    <div class="actions"><button class="win-button roll-button" id="roll">↻ &nbsp; Roll for inspiration</button><button class="win-button" id="reset">Reset</button></div>
+    <div class="footer"><span>creative98.exe</span><span>Made for curious minds · v1.0</span></div>
+  </section>
+</main>
+<script>
+(() => {
+  const palettes = [
+    {name:'Poolside',colors:['#0b3954','#087e8b','#bfd7ea','#ff5a5f','#c81d25']},
+    {name:'Soft vintage',colors:['#d8d0c1','#6b7a8f','#b56576','#355c7d','#f6bd60']},
+    {name:'Garden party',colors:['#606c38','#283618','#fefae0','#dda15e','#bc6c25']},
+    {name:'Electric dusk',colors:['#240046','#5a189a','#9d4edd','#e0aaff','#ff6d00']},
+    {name:'Sunday paper',colors:['#f2e9e4','#c9ada7','#9a8c98','#4a4e69','#22223b']},
+    {name:'Fruit stand',colors:['#ffbe0b','#fb5607','#ff006e','#8338ec','#3a86ff']},
+    {name:'Moss & stone',colors:['#606c38','#8a9a5b','#dad7cd','#a3b18a','#344e41']},
+    {name:'Candy shop',colors:['#ffadad','#ffd6a5','#fdffb6','#caffbf','#9bf6ff']},
+    {name:'Night drive',colors:['#03045e','#0077b6','#00b4d8','#90e0ef','#caf0f8']},
+    {name:'Warm minimal',colors:['#ede0d4','#e6ccb2','#ddb892','#b08968','#7f5539']}
+  ];
+  // Curated, family-friendly visual references from Unsplash. These are fixed
+  // image URLs (not an unrestricted search feed); a fallback is tried if one fails.
+  const images = [
+    {name:'Mountain lake',urls:['https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=900&auto=format&fit=crop&q=85','https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=900&auto=format&fit=crop&q=85']},
+    {name:'Desert landscape',urls:['https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=900&auto=format&fit=crop&q=85','https://images.unsplash.com/photo-1473580044384-7ba9967e16a0?w=900&auto=format&fit=crop&q=85']},
+    {name:'Ocean waves',urls:['https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=900&auto=format&fit=crop&q=85','https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=900&auto=format&fit=crop&q=85']},
+    {name:'Forest light',urls:['https://images.unsplash.com/photo-1448375240586-882707db888b?w=900&auto=format&fit=crop&q=85','https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900&auto=format&fit=crop&q=85']},
+    {name:'Architecture study',urls:['https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=900&auto=format&fit=crop&q=85','https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=900&auto=format&fit=crop&q=85']},
+    {name:'Color and shape',urls:['https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=900&auto=format&fit=crop&q=85','https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=900&auto=format&fit=crop&q=85']},
+    {name:'City geometry',urls:['https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=900&auto=format&fit=crop&q=85','https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=900&auto=format&fit=crop&q=85']},
+    {name:'Alpine peaks',urls:['https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900&auto=format&fit=crop&q=85','https://images.unsplash.com/photo-1454496522488-7a8e488e8606?w=900&auto=format&fit=crop&q=85']},
+    {name:'Coastal cliffs',urls:['https://images.unsplash.com/photo-1519046904884-53103b34b206?w=900&auto=format&fit=crop&q=85','https://images.unsplash.com/photo-1498623116890-37e912163d5d?w=900&auto=format&fit=crop&q=85']},
+    {name:'Botanical details',urls:['https://images.unsplash.com/photo-1497250681960-ef046c08a56e?w=900&auto=format&fit=crop&q=85','https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=900&auto=format&fit=crop&q=85']},
+    {name:'Still life',urls:['https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?w=900&auto=format&fit=crop&q=85','https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?w=900&auto=format&fit=crop&q=85']},
+    {name:'River stones',urls:['https://images.unsplash.com/photo-1482938289607-e9573fc25ebb?w=900&auto=format&fit=crop&q=85','https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=900&auto=format&fit=crop&q=85']}
+  ];
+  const words = ['Afterglow','Orbit','Daydream','Tangle','Velvet','Echo','Wander','Bloom','Static','Ripple','Oddity','Elsewhere','Fable','Drift','Luminous','Keepsake','Mirage','Hollow','Mosaic','Wonder','Frequency','Meadow','Nocturne','Blueprint','Serendipity','Kindred','Lucid','Paradox','Solstice','Whimsy'];
+  const $ = id => document.getElementById(id);
+  const rollBtn=$('roll'), resetBtn=$('reset'), results=$('results');
+  let rolling=false, timer=null, audioCtx=null, last={palette:-1,image:-1,word:-1};
+  const pick=(arr, previous)=> { if(arr.length<2)return 0; let n; do{n=Math.floor(Math.random()*arr.length)}while(n===previous); return n; };
+  function audio(){ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended')audioCtx.resume(); return audioCtx; }
+  function tone(freq,duration,when=0,type='square',volume=.035){
+    const ctx=audio(), osc=ctx.createOscillator(), gain=ctx.createGain();
+    osc.type=type; osc.frequency.setValueAtTime(freq,ctx.currentTime+when);
+    gain.gain.setValueAtTime(.0001,ctx.currentTime+when); gain.gain.exponentialRampToValueAtTime(volume,ctx.currentTime+when+.008); gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+when+duration);
+    osc.connect(gain);gain.connect(ctx.destination);osc.start(ctx.currentTime+when);osc.stop(ctx.currentTime+when+duration+.02);
+  }
+  function tick(){ tone(1050,.035,0,'square',.018); }
+  function powerUp(){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,.13,i*.075,'square',.045)); tone(1568,.25,.39,'triangle',.035); }
+  function setProgress(n){ $('progressFill').style.width=n+'%'; $('progressNumber').textContent=n+'%'; $('progress').setAttribute('aria-valuenow',n); }
+  function showPalette(p){
+    const pal=palettes[p]; $('palette').innerHTML='';
+    pal.colors.forEach(c=>{const swatch=document.createElement('span');swatch.className='swatch';swatch.style.background=c;$('palette').appendChild(swatch)});
+    $('paletteName').textContent=pal.name;
+  }
+  function loadInspiration(i){
+    const pic=images[i], img=$('inspirationImage'); let attempt=0;
+    $('imageName').textContent=pic.name; img.hidden=true; $('imagePlaceholder').hidden=false;
+    $('imagePlaceholder').textContent='Loading image...';
+    img.onload=()=>{img.hidden=false;$('imagePlaceholder').hidden=true;};
+    img.onerror=()=>{
+      attempt++;
+      if(attempt<pic.urls.length){img.src=pic.urls[attempt];}
+      else {img.hidden=true;$('imagePlaceholder').hidden=false;$('imagePlaceholder').textContent='Could not load this image. Check your internet connection and reroll.';}
+    };
+    img.src=pic.urls[0];
+  }
+  function render(p,i,w){
+    showPalette(p); loadInspiration(i); $('word').textContent=words[w];
+    last={palette:p,image:i,word:w};
+  }
+  function shufflePreview(){
+    const p=pick(palettes,last.palette),i=pick(images,last.image),w=pick(words,last.word);
+    showPalette(p); $('imageName').textContent=images[i].name; $('word').textContent=words[w];
+    return {p,i,w};
+  }
+  function startRoll(){
+    if(rolling)return; rolling=true; rollBtn.disabled=true; resetBtn.disabled=true; results.classList.add('rolling'); $('status').textContent='Shuffling the possibilities...'; setProgress(0);
+    const started=performance.now(); let current={p:0,i:0,w:0}, lastTick=0;
+    function frame(now){
+      const elapsed=now-started, pct=Math.min(100,Math.floor(elapsed/5000*100)); setProgress(pct);
+      const interval=55+Math.pow(elapsed/5000,2)*190;
+      if(elapsed-lastTick>=interval && elapsed<5000){ current=shufflePreview();tick();lastTick=elapsed; }
+      if(elapsed<5000){ timer=requestAnimationFrame(frame); }
+      else {
+        current=shufflePreview(); render(current.p,current.i,current.w); results.classList.remove('rolling'); setProgress(100); $('status').textContent='Your next idea is ready. Go make something.'; powerUp(); rolling=false; rollBtn.disabled=false; resetBtn.disabled=false;
+      }
+    }
+    timer=requestAnimationFrame(frame);
+  }
+  function reset(){ if(rolling)return; $('palette').innerHTML='<span class="swatch" style="background:#d8d0c1"></span><span class="swatch" style="background:#6b7a8f"></span><span class="swatch" style="background:#b56576"></span><span class="swatch" style="background:#355c7d"></span><span class="swatch" style="background:#f6bd60"></span>'; $('paletteName').textContent='Soft vintage'; $('inspirationImage').removeAttribute('src'); $('inspirationImage').hidden=true; $('imagePlaceholder').hidden=false; $('imagePlaceholder').textContent='Your image appears here'; $('imageName').textContent='Waiting for a roll...'; $('word').textContent='?'; last={palette:-1,image:-1,word:-1}; setProgress(0); $('status').textContent='Ready when you are.'; }
+  rollBtn.addEventListener('click',startRoll); resetBtn.addEventListener('click',reset);
+  document.querySelector('[aria-label="Help"]').addEventListener('click',()=>alert('creative98 gives you a color palette, an image prompt, and a word. Press Roll for inspiration to generate a new combination. Sound starts after your first click.'));
+})();
+</script>
+</body>
+</html>
